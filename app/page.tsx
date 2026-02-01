@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Music, Award, Clock, Users, FileMusic } from "lucide-react";
+import { Music, Award, Clock, Users, FileMusic, BookOpen } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 

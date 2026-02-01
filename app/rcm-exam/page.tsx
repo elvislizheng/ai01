@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { BookOpen, Sparkles } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 
@@ -169,6 +171,28 @@ export default function RCMExamPage() {
                 <p className="text-base font-semibold">CCC Piano Competition Award</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Theory Quiz Banner */}
+      <section className="py-12 bg-gradient-to-r from-indigo-600 to-purple-600">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 text-center">
+            <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-6">
+              <BookOpen className="w-10 h-10 text-white" />
+            </div>
+            <h3 className="text-2xl font-bold text-white mb-2">RCM Grade 8 Theory Quiz</h3>
+            <p className="text-white/80 mb-6 max-w-md mx-auto">
+              Test your music theory knowledge with 20 challenging questions covering harmony, cadences, form, and more!
+            </p>
+            <Link
+              href="/theory"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-600 font-semibold rounded-xl hover:bg-indigo-50 transition-colors shadow-lg text-lg"
+            >
+              <Sparkles className="w-5 h-5" />
+              Start Quiz
+            </Link>
           </div>
         </div>
       </section>

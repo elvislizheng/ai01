@@ -39,13 +39,50 @@ function saveToHistory(state: MidiEditorState): MidiEditorState {
 
 function midiReducer(state: MidiEditorState, action: MidiAction): MidiEditorState {
   switch (action.type) {
-    case 'LOAD_MIDI':
+    case 'LOAD_MIDI': {
+      // Keep 1/4 and 1/8 notes (filter out shorter than 1/8)
+      const minDuration = action.payload.ticksPerBeat / 2; // 1/8 note = 0.5 beat
+      // Only keep the first track
+      const firstTrack = action.payload.tracks[0];
+      if (!firstTrack) {
+        return { ...initialState, midiData: action.payload, history: [JSON.parse(JSON.stringify(action.payload))], historyIndex: 0 };
+      }
+      // First filter short notes
+      const longNotes = firstTrack.notes.filter(note => note.duration > minDuration);
+      // Merge close notes with same pitch, then keep only one note at a time
+      const sortedNotes = [...longNotes].sort((a, b) => a.start - b.start);
+      const mergeThreshold = action.payload.ticksPerBeat / 4; // 1/16 beat threshold
+      const mergedNotes: typeof sortedNotes = [];
+      for (const note of sortedNotes) {
+        const lastNote = mergedNotes[mergedNotes.length - 1];
+        // If same pitch and very close, merge into one note
+        if (lastNote && lastNote.pitch === note.pitch && note.start - (lastNote.start + lastNote.duration) <= mergeThreshold) {
+          lastNote.duration = note.start + note.duration - lastNote.start;
+        } else {
+          mergedNotes.push({ ...note });
+        }
+      }
+      // Then keep only one note at a time (no overlapping)
+      const nonOverlappingNotes: typeof sortedNotes = [];
+      let lastEndTime = -1;
+      for (const note of mergedNotes) {
+        if (note.start >= lastEndTime) {
+          nonOverlappingNotes.push(note);
+          lastEndTime = note.start + note.duration;
+        }
+      }
+      const uniqueNotes = nonOverlappingNotes;
+      const filteredMidiData = {
+        ...action.payload,
+        tracks: [{ ...firstTrack, notes: uniqueNotes }],
+      };
       return {
         ...initialState,
-        midiData: action.payload,
-        history: [JSON.parse(JSON.stringify(action.payload))],
+        midiData: filteredMidiData,
+        history: [JSON.parse(JSON.stringify(filteredMidiData))],
         historyIndex: 0,
       };
+    }
 
     case 'ADD_NOTE': {
       if (!state.midiData) return state;

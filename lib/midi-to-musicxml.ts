@@ -1,50 +1,15 @@
 import MidiPlayer from 'midi-player-js';
-import { Midi } from '@tonejs/midi';
 import type { MidiData, MidiNote } from './midi-types';
 
 /**
  * Convert MIDI data to MusicXML format using MidiPlayerJS for better parsing
  */
 export function midiToMusicXML(data: MidiData): string {
-  // Use both MidiPlayerJS and Tone.js for comprehensive parsing
-  const toneMidi = midiDataToToneMidi(data);
-
   const { tempo, timeSignature, tracks } = data;
 
-  // Get all notes from all tracks
-  const allNotes = tracks.flatMap(track =>
-    track.notes.map(note => ({ ...note, trackName: track.name }))
-  );
-
-  // Sort by start time
-  allNotes.sort((a, b) => a.start - b.start);
-
-  // Intelligently split notes into right hand (treble) and left hand (bass)
-  // If tracks are already named for treble/bass, use them directly
-  // Otherwise, split by pitch at middle C (MIDI 60)
-  const MIDDLE_C = 60;
-
-  let trebleNotes: MidiNote[];
-  let bassNotes: MidiNote[];
-
-  // Check if tracks are already split by name
-  const hasTrebleTrack = tracks.some(t => t.name.toLowerCase().includes('treble') || t.name.toLowerCase().includes('right'));
-  const hasBassTrack = tracks.some(t => t.name.toLowerCase().includes('bass') || t.name.toLowerCase().includes('left'));
-
-  if (hasTrebleTrack && hasBassTrack) {
-    // Use existing track split
-    trebleNotes = tracks
-      .filter(t => t.name.toLowerCase().includes('treble') || t.name.toLowerCase().includes('right'))
-      .flatMap(t => t.notes);
-
-    bassNotes = tracks
-      .filter(t => t.name.toLowerCase().includes('bass') || t.name.toLowerCase().includes('left'))
-      .flatMap(t => t.notes);
-  } else {
-    // Split by pitch at middle C
-    trebleNotes = allNotes.filter(n => n.pitch >= MIDDLE_C);
-    bassNotes = allNotes.filter(n => n.pitch < MIDDLE_C);
-  }
+  // Get all notes from first track only (single voice)
+  const firstTrack = tracks[0];
+  const allNotes = firstTrack ? [...firstTrack.notes].sort((a, b) => a.start - b.start) : [];
 
   // Calculate divisions (ticks per quarter note)
   const divisions = data.ticksPerBeat;
@@ -112,22 +77,15 @@ export function midiToMusicXML(data: MidiData): string {
     const measureStart = measureNum * ticksPerMeasure;
     const measureEnd = measureStart + ticksPerMeasure;
 
-    // Get notes in this measure
-    const trebleMeasureNotes = trebleNotes.filter(n =>
+    // Get notes in this measure (single voice)
+    const measureNotes = allNotes.filter(n =>
       n.start < measureEnd && (n.start + n.duration) > measureStart
     );
-    const bassMeasureNotes = bassNotes.filter(n =>
-      n.start < measureEnd && (n.start + n.duration) > measureStart
-    );
-
-    // Detect chord for this measure
-    const allMeasureNotes = [...trebleMeasureNotes, ...bassMeasureNotes];
-    const detectedChord = detectChord(allMeasureNotes);
 
     xml += `    <measure number="${measureNum + 1}">
 `;
 
-    // Add attributes on first measure
+    // Add attributes on first measure (single staff, treble clef)
     if (measureNum === 0) {
       xml += `      <attributes>
         <divisions>${divisions}</divisions>
@@ -138,14 +96,9 @@ export function midiToMusicXML(data: MidiData): string {
           <beats>${timeSignature.numerator}</beats>
           <beat-type>${timeSignature.denominator}</beat-type>
         </time>
-        <staves>2</staves>
-        <clef number="1">
+        <clef>
           <sign>G</sign>
           <line>2</line>
-        </clef>
-        <clef number="2">
-          <sign>F</sign>
-          <line>4</line>
         </clef>
       </attributes>
       <direction placement="above">
@@ -159,29 +112,10 @@ export function midiToMusicXML(data: MidiData): string {
       </direction>
 `;
 
-    // Add chord symbol if detected
-    if (detectedChord) {
-      xml += `      <harmony print-frame="no">
-        <root>
-          <root-step>${detectedChord.root}</root-step>
-${detectedChord.alter !== 0 ? `          <root-alter>${detectedChord.alter}</root-alter>\n` : ''}        </root>
-${detectedChord.kind !== 'major' ? `        <kind>${detectedChord.kind}</kind>\n` : ''}        <staff>1</staff>
-      </harmony>
-`;
-    }
     }
 
-    // Add treble staff notes
-    xml += generateStaffNotes(trebleMeasureNotes, measureStart, divisions, 1, ticksPerMeasure);
-
-    // Add backup to start of measure for bass staff
-    xml += `      <backup>
-        <duration>${ticksPerMeasure}</duration>
-      </backup>
-`;
-
-    // Add bass staff notes
-    xml += generateStaffNotes(bassMeasureNotes, measureStart, divisions, 2, ticksPerMeasure);
+    // Add notes (single staff)
+    xml += generateStaffNotes(measureNotes, measureStart, divisions, 1, ticksPerMeasure);
 
     xml += `    </measure>
 `;
@@ -510,44 +444,6 @@ function escapeXml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
-}
-
-/**
- * Convert MidiData to Tone.js MIDI format for better parsing
- */
-function midiDataToToneMidi(data: MidiData): Midi {
-  const midi = new Midi();
-
-  // Set header properties
-  midi.header.setTempo(data.tempo);
-  midi.header.timeSignatures = [{
-    ticks: 0,
-    timeSignature: [data.timeSignature.numerator, data.timeSignature.denominator],
-    measures: 0
-  }];
-  // Note: ppq is read-only and defaults to 480
-
-  // Add tracks with notes
-  data.tracks.forEach((track) => {
-    const midiTrack = midi.addTrack();
-    midiTrack.name = track.name;
-    midiTrack.instrument.number = track.instrument;
-
-    track.notes.forEach((note) => {
-      // Convert ticks to seconds
-      const timeInSeconds = (note.start / data.ticksPerBeat) * (60 / data.tempo);
-      const durationInSeconds = (note.duration / data.ticksPerBeat) * (60 / data.tempo);
-
-      midiTrack.addNote({
-        midi: note.pitch,
-        time: timeInSeconds,
-        duration: durationInSeconds,
-        velocity: note.velocity / 127
-      });
-    });
-  });
-
-  return midi;
 }
 
 /**

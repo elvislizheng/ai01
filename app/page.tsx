@@ -167,6 +167,13 @@ export default function Home() {
           <p className="text-center text-gray-600 mb-8">RCM钢琴考级</p>
 
           <div className="max-w-4xl mx-auto space-y-3">
+            {/* 2026 Achievements */}
+            <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
+              <p className="text-gray-800">
+                <span className="font-semibold text-gray-900">祝贺</span>Jaden Feng在2026年RCM 8级考试中获得First Class Honours 84分的好成绩。
+              </p>
+            </div>
+
             {/* 2025 Achievements */}
             <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
               <p className="text-gray-800">

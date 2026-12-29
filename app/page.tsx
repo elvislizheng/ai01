@@ -23,7 +23,7 @@ export default function Home() {
                 />
               </a>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-blue-600 mb-6 leading-tight">
+            <h1 className="text-4xl md:text-5xl font-bold text-[#241773] mb-6 leading-tight">
               Welcome to Anna Piano Lessons
             </h1>
             <p className="text-xl text-gray-600 mb-4">

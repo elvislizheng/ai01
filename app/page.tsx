@@ -182,7 +182,7 @@ export default function Home() {
 
             <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
               <p className="text-gray-800">
-                <span className="font-semibold text-gray-900">祝贺</span>Vienna Li在2026年RCM 6级考试中获得First Class Honours 87分的好成绩。
+                <span className="font-semibold text-gray-900">祝贺</span>Vianna Li在2026年RCM 6级考试中获得First Class Honours 87分的好成绩。
               </p>
             </div>
 

@@ -88,28 +88,28 @@ export default function Home() {
               <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
                 <Award className="w-8 h-8 text-indigo-600" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">RCM认证教师</h3>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900">RCM认证教师</h3>
               <p className="text-gray-600">加拿大皇家音乐学院高级认证教师</p>
             </div>
             <div className="text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
                 <Users className="w-8 h-8 text-purple-600" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">20+年教学经验</h3>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900">20+年教学经验</h3>
               <p className="text-gray-600">专业的钢琴教育背景</p>
             </div>
             <div className="text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-100 rounded-full mb-4">
                 <Clock className="w-8 h-8 text-pink-600" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">100%通过率</h3>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900">100%通过率</h3>
               <p className="text-gray-600">RCM考级通过率100%</p>
             </div>
             <div className="text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
                 <Music className="w-8 h-8 text-indigo-600" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">因材施教</h3>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900">因材施教</h3>
               <p className="text-gray-600">独特的教学方法，激发学习兴趣</p>
             </div>
           </div>

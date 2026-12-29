@@ -186,6 +186,12 @@ export default function Home() {
               </p>
             </div>
 
+            <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
+              <p className="text-gray-800">
+                <span className="font-semibold text-gray-900">祝贺</span>Ella Guan在2026年RCM 6级考试中获得<span className="text-red-600 font-semibold">First Class Honours with Distinction</span> <span className="font-semibold">91分</span>的好成绩。
+              </p>
+            </div>
+
             {/* 2025 Achievements */}
             <div className="bg-white rounded-lg shadow-sm p-4 border-l-4 border-red-500">
               <p className="text-gray-800">
